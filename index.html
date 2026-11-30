@@ -724,21 +724,33 @@
             <div id="crypto-view" class="crypto-view-inner"></div>
         </div>
 
-        <!-- ================= ГЛОССАРИЙ ================= -->
+                <!-- ================= ГЛОССАРИЙ ================= -->
         <div class="glossary-view" id="glossary-view">
-            <div class="glossary-container">
-                <div class="glossary-header">
-                    <h2>Криптовалютные <span>термины</span></h2>
-                </div>
-                <div class="glossary-search-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                    <input type="text" id="glossary-search-input" placeholder="Найти термин...">
-                </div>
-                <div class="glossary-alphabet" id="glossary-alphabet"></div>
-                <div class="glossary-list" id="glossary-list"></div>
+            <div class="glossary-layout">
+
+                <!-- ЛЕВАЯ КОЛОНКА (Алфавит) -->
+                <aside class="glossary-sidebar">
+                    <div class="glossary-sidebar-card">
+                        <h3 class="glossary-sidebar-title">Алфавит</h3>
+                        <div class="glossary-alphabet" id="glossary-alphabet"></div>
+                    </div>
+                </aside>
+
+                <!-- ПРАВАЯ КОЛОНКА (Термины) -->
+                <main class="glossary-main">
+                    <h1 class="glossary-main-title">Криптовалютные <span class="text-accent">термины</span></h1>
+
+                    <div class="glossary-search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="glossary-search-input" placeholder="Поиск по терминам...">
+                    </div>
+
+                    <div class="glossary-list" id="glossary-list"></div>
+                </main>
+
             </div>
         </div>
 
