@@ -8577,3 +8577,314 @@ html[data-view="crypto"] {
         width: 100%;
     }
 }
+
+/* ============================================================
+   ДИЗАЙН ГЛОССАРИЯ (Прозрачный фон + Полоска + Микс цветов)
+   ============================================================ */
+
+.glossary-view {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    background: transparent;
+    padding: 40px 20px 100px;
+    z-index: 1;
+}
+
+.glossary-layout {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 50px; /* Отступ между алфавитом и терминами */
+    align-items: start;
+    position: relative; /* Важно для позиционирования полоски */
+}
+
+/* --- ФИОЛЕТОВАЯ ПОЛОСКА-РАЗДЕЛИТЕЛЬ --- */
+.glossary-layout::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    /* Позиционируем полоску ровно по центру между колонками (320px + половина отступа 50px) */
+    left: 345px;
+    width: 2px;
+    background: linear-gradient(180deg,
+        rgba(168, 85, 247, 0) 0%,
+        rgba(168, 85, 247, 0.8) 50%,
+        rgba(168, 85, 247, 0) 100%
+    );
+    pointer-events: none;
+}
+
+/* --- ЛЕВАЯ ПАНЕЛЬ (Алфавит) --- */
+.glossary-sidebar {
+    position: sticky;
+    top: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: rgba(15, 26, 21, 0.4);
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glossary-sidebar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+    padding-left: 4px;
+}
+
+/* Сетка алфавита: ровно 5 колонок */
+.glossary-alphabet {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+/* Кнопки букв */
+.alpha-btn {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    font-size: 15px;
+    font-weight: 600;
+    height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.alpha-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Активная кнопка (фиолетовая) */
+.alpha-btn.active {
+    background: #a855f7;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+}
+
+/* --- ПРАВАЯ ПАНЕЛЬ (Контент) --- */
+.glossary-main {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* Заголовок с салатовым акцентом */
+.glossary-main-title {
+    font-family: 'Bungee', 'Orbitron', sans-serif;
+    font-size: 36px;
+    color: #fff;
+    margin: 0 0 24px;
+}
+
+.glossary-main-title .text-accent {
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(168, 255, 62, 0.4);
+}
+
+/* Строка поиска */
+.glossary-search-box {
+    background: rgba(15, 26, 21, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    height: 60px;
+    margin-bottom: 30px;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.glossary-search-box:focus-within {
+    border-color: #a855f7;
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+}
+
+.glossary-search-box svg {
+    width: 22px;
+    height: 22px;
+    color: #6b7280;
+    margin-right: 14px;
+    flex-shrink: 0;
+}
+
+.glossary-search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 16px;
+    width: 100%;
+    font-family: inherit;
+}
+
+.glossary-search-box input::placeholder {
+    color: #6b7280;
+}
+
+/* --- КАРТОЧКИ ТЕРМИНОВ --- */
+.glossary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.term-card {
+    background: rgba(15, 26, 21, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(168, 255, 62, 0.1);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+/* При наведении - фиолетовая рамка */
+.term-card:hover {
+    border-color: rgba(168, 85, 247, 0.5);
+    background: rgba(20, 30, 25, 0.8);
+}
+
+.term-card.active {
+    background: rgba(20, 30, 25, 0.85);
+    border-color: rgba(168, 85, 247, 0.7);
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.15);
+}
+
+/* Шапка карточки */
+.term-header {
+    padding: 24px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.term-title-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.term-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #e5e7eb;
+    transition: color 0.3s ease;
+}
+
+.term-card.active .term-title {
+    color: #fff;
+}
+
+/* --- ИКОНКА МИНУС/КРЕСТИК (Справа) --- */
+.term-toggle-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    color: #9ca3af;
+}
+
+.term-toggle-icon svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.3s ease;
+}
+
+/* Когда открыто: иконка становится фиолетовой, минус поворачивается в крестик */
+.term-card.active .term-toggle-icon {
+    background: rgba(168, 85, 247, 0.15);
+    border-color: rgba(168, 85, 247, 0.4);
+    color: #a855f7;
+}
+
+.term-card.active .term-toggle-icon svg {
+    transform: rotate(45deg);
+}
+
+/* Выпадающий текст описания */
+.term-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0, 1, 0, 1);
+}
+
+.term-card.active .term-body {
+    max-height: 1000px;
+    transition: max-height 0.5s ease-in-out;
+}
+
+.term-desc {
+    margin: 0;
+    padding: 0 30px 24px 30px;
+    color: #d1d5db;
+    font-size: 17px;
+    line-height: 1.7;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 20px;
+}
+
+/* --- АДАПТИВ (Мобильные устройства) --- */
+@media (max-width: 1024px) {
+    .glossary-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    /* На мобильных прячем вертикальную полоску, так как колонки схлопываются */
+    .glossary-layout::before {
+        display: none;
+    }
+
+    .glossary-sidebar {
+        position: relative;
+        top: 0;
+    }
+
+    .glossary-alphabet {
+        grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    }
+
+    .glossary-main-title {
+        font-size: 28px;
+    }
+
+    .term-header {
+        padding: 18px 20px;
+    }
+
+    .term-title {
+        font-size: 16px;
+    }
+
+    .term-desc {
+        padding: 0 20px 20px 20px;
+        font-size: 16px;
+        padding-top: 16px;
+    }
+}
