@@ -1706,7 +1706,7 @@ async function renderGlossaryView() {
         glossaryData = await response.json();
     } catch (error) {
         console.error('Не удалось загрузить глоссарий:', error);
-        listContainer.innerHTML = `<div class="search-no-results" style="padding: 40px; text-align: center; color: var(--text-muted); font-size: 18px;">Не удалось загрузить термины. Проверьте наличие файла glossary.json.</div>`;
+        listContainer.innerHTML = `<div style="padding: 40px; text-align: center; color: var(--text-muted); font-size: 18px;">Не удалось загрузить термины. Проверьте наличие файла glossary.json.</div>`;
         return;
     }
 
@@ -1715,14 +1715,23 @@ async function renderGlossaryView() {
         return a.title.localeCompare(b.title, 'ru');
     });
 
-    const cyrillicAlphabet = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
-    const latinAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    const allLetters = [...new Set([...cyrillicAlphabet, ...latinAlphabet, '#'])];
+    // =========================================================
+    // ВСТАВИТЬ ВАШ БЛОК СЮДА (начиная с "// 1. Генерируем алфавит...")
+    // =========================================================
 
-    alphabetContainer.innerHTML = allLetters.map(letter =>
-        `<div class="alpha-letter" data-letter="${letter}">${letter}</div>`
+    // 1. Генерируем алфавит (Кириллица + Латиница)
+    const cyrillicAlphabet = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЬЫЭЮЯ'.split('');
+    const latinAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    const allLettersHTML = cyrillicAlphabet.map(letter =>
+        `<button class="alpha-btn" data-letter="${letter}">${letter}</button>`
+    ).join('') + latinAlphabet.map(letter =>
+        `<button class="alpha-btn" data-letter="${letter}">${letter}</button>`
     ).join('');
 
+    alphabetContainer.innerHTML = allLettersHTML;
+
+    // 2. Рендер списка (карточки)
     const renderList = (filterLetter = 'ALL', searchQuery = '') => {
         let filtered = sortedTerms;
 
@@ -1732,80 +1741,66 @@ async function renderGlossaryView() {
 
         if (searchQuery) {
             const q = searchQuery.toLowerCase();
-            filtered = filtered.filter(t =>
-                t.title.toLowerCase().includes(q)
-            );
+            filtered = filtered.filter(t => t.title.toLowerCase().includes(q));
         }
 
         if (filtered.length === 0) {
-            listContainer.innerHTML = `<div class="search-no-results" style="padding: 40px; text-align: center; color: var(--text-muted); font-size: 18px;">Ничего не найдено :(</div>`;
+            listContainer.innerHTML = `<div style="padding: 40px; text-align: center; color: var(--text-muted); font-size: 18px;">Ничего не найдено :(</div>`;
             return;
         }
 
-        const grouped = {};
-        filtered.forEach(term => {
-            if (!grouped[term.letter]) grouped[term.letter] = [];
-            grouped[term.letter].push(term);
-        });
-
-        let html = '';
-        for (const letter in grouped) {
-            const termsInGroup = grouped[letter];
-
-            html += `
-                <div class="letter-group">
-                    <div class="letter-group-header">${letter}</div>
-                    <div class="letter-group-content">
-                        ${termsInGroup.map(term => `
-                            <div class="term-card">
-                                <h3 class="term-title">${term.title}</h3>
-                                <p class="term-desc">${term.desc}</p>
-                            </div>
-                        `).join('')}
+         listContainer.innerHTML = filtered.map(term => `
+            <div class="term-card">
+                <div class="term-header">
+                    <div class="term-title-wrapper">
+                        <h3 class="term-title">${term.title}</h3>
+                    </div>
+                    <!-- Иконка справа: минус -->
+                    <div class="term-toggle-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
                     </div>
                 </div>
-            `;
-        }
-
-        listContainer.innerHTML = html;
+                <div class="term-body">
+                    <p class="term-desc">${term.desc}</p>
+                </div>
+            </div>
+        `).join('');
 
         const cards = listContainer.querySelectorAll('.term-card');
         cards.forEach(card => {
-            card.addEventListener('click', () => {
+            card.querySelector('.term-header').addEventListener('click', () => {
                 const isActive = card.classList.contains('active');
                 cards.forEach(c => c.classList.remove('active'));
-                if (!isActive) {
-                    card.classList.add('active');
-                }
+                if (!isActive) card.classList.add('active');
             });
         });
     };
 
-    renderList();
+    // =========================================================
+    // КОНЕЦ ВАШЕГО БЛОКА (дальше идут обработчики кликов)
+    // =========================================================
 
+    renderList(); // Вызов первичного рендера
+
+    // Обработка кликов по алфавиту
     alphabetContainer.addEventListener('click', (e) => {
-        const letterEl = e.target.closest('.alpha-letter');
-        if (!letterEl) return;
+        const btn = e.target.closest('.alpha-btn');
+        if (!btn) return;
 
-        alphabetContainer.querySelectorAll('.alpha-letter').forEach(el => el.classList.remove('active'));
-        letterEl.classList.add('active');
+        alphabetContainer.querySelectorAll('.alpha-btn').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
 
-        const letter = letterEl.dataset.letter;
+        const letter = btn.dataset.letter;
         renderList(letter, searchInput.value);
-
-        listContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    // Обработка поиска
     searchInput.addEventListener('input', (e) => {
         const query = e.target.value;
-
-        if (query.length > 0) {
-            alphabetContainer.querySelectorAll('.alpha-letter').forEach(el => el.classList.remove('active'));
-            renderList('ALL', query);
-        } else {
-            const activeLetter = alphabetContainer.querySelector('.alpha-letter.active');
-            renderList(activeLetter ? activeLetter.dataset.letter : 'ALL', '');
-        }
+        alphabetContainer.querySelectorAll('.alpha-btn').forEach(el => el.classList.remove('active'));
+        renderList('ALL', query);
     });
 }
 
@@ -2563,3 +2558,4 @@ document.addEventListener('DOMContentLoaded', () => {
         loadUzseStocks();
     }
 });
+
